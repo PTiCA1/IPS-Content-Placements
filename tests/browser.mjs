@@ -361,6 +361,28 @@ try {
         assert.equal(scriptRequests, initialRequests);
     });
 
+    await test('IPS historychange invalidates stale placements before new content arrives', async () => {
+        for (const type of ['push', 'replace']) {
+            await load('<main><div id="target">Target</div></main>', [rule(1)]);
+            const result = await page.evaluate((type) => {
+                const wrapper = document.querySelector('[data-rqbp-placement]');
+                const navigate = (url) => {
+                    history[type + 'State']({}, '', url);
+                    window.dispatchEvent(new CustomEvent('historychange', { detail: { type, url: location.href } }));
+                };
+                navigate('/fixture#post');
+                const kept = wrapper.isConnected;
+                navigate('/fixture?page=2');
+                const removed = !wrapper.isConnected;
+                navigate('/fixture');
+                return { kept, removed };
+            }, type);
+            assert.deepEqual(result, { kept: true, removed: true });
+            await changed('main');
+            assert.equal(await page.locator('[data-rqbp-placement]').count(), 0);
+        }
+    });
+
     await test('navigation aborts pending script waits and prevents remaining old inline code', async () => {
         const heldStarted = new Promise((resolve) => { signalHeldScript = resolve; });
         fixture = fixtureHtml('<main><div id="target">Target</div></main>', [rule(1, {
@@ -407,6 +429,26 @@ try {
         assert.equal(await page.locator('#target').count(), 1);
         assert.equal(await page.locator('h1').count(), 0);
         assert.match((await page.evaluate(() => window.rqBlockPlacements.getDiagnostics()))[0].notes[0], /document.write/);
+    });
+
+    await test('native IPS contentChange scopes the scan and reports the inserted wrapper as newContent', async () => {
+        await load('<main></main>', [rule(1, { selector: '.slot', occurrence: 'all' })]);
+        const notices = await page.evaluate(async () => {
+            const main = document.querySelector('main');
+            main.innerHTML = '<div class="slot">First</div><div class="slot">Second</div>';
+            const target = main.firstElementChild;
+            const notices = [];
+            document.addEventListener('contentChange', (event) => {
+                if (event.target === document) {
+                    notices.push(event.detail.newContent === target.nextElementSibling && event.detail.newContent.matches('[data-rqbp-placement]'));
+                }
+            });
+            target.dispatchEvent(new CustomEvent('contentChange', { bubbles: true, detail: { newContent: target } }));
+            await window.rqBlockPlacements.whenIdle();
+            return notices;
+        });
+        assert.deepEqual(notices, [true]);
+        assert.equal(await page.locator('[data-rqbp-placement]').count(), 1);
     });
 
     await test('the IPS jQuery contentChange contract mounts new content', async () => {

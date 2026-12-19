@@ -17,6 +17,14 @@ VALIDATOR_SPEC.loader.exec_module(VALIDATOR)
 
 
 class DistributionTests(unittest.TestCase):
+    def test_native_batch_parameters_accept_both_ips_nullability_styles(self):
+        explicit = "public function install(?int $offset = null, ?int $limit = null): int"
+        signature = VALIDATOR.signature(explicit, "install")
+        self.assertEqual(signature, VALIDATOR.signature(explicit.replace("?int", "int"), "install"))
+        for change in (explicit.replace(" = null", ""), explicit.replace("?int", "?string"),
+                       explicit.replace("function", "static function"), explicit.replace(": int", ": void")):
+            self.assertNotEqual(signature, VALIDATOR.signature(change, "install"))
+
     def test_compact_acp_menu_requires_an_icon(self):
         menu = {"placements": {"rules": {"tab": "rqblockplacements"}}}
         words = {"menutab__rqblockplacements": "Block placements"}

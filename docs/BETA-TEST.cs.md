@@ -1,12 +1,12 @@
 # Test bety přes ACP
 
-Stav: majitel potvrdil **funkční editor pravidel v beta.2** po opravě ACP chyb beta.1. **Cílení na zařízení, překlady a skutečná aktualizace ještě čekají na živé ověření.** Beta.16 opravuje serverové parsování duplicitních atributů a vynechaného ukončení `li` metadat v nativním výstupu Pages databáze; průběh zpracování kontroleru, selektory a skripty ještě čekají na nativní ověření. Znovu ověřte také nativní hook head. Zveřejnění zdrojů je od tohoto ověření oddělené. Automatické mocky a test prohlížeče nepotvrzují skutečnou instalaci ani aktualizaci. Výsledky zaznamenejte před označením verze za stabilní.
+**Živé ověření beta.17 zatím neproběhlo.** Majitel potvrdil funkčnost editoru v beta.2. Před stabilním vydáním ověřte instalaci, aktualizaci, umístění, cílení a překlady na testovacím fóru.
 
-Použijte privátní licencovanou testovací instalaci **IPS 5.0.20+** s aplikací **Pages** a zálohou databáze i souborů. Zdrojové ověření vychází z verze **5.0.20**; při testu novějšího vydání zaznamenejte přesnou verzi. Poznamenejte také verzi PHP, build IPS, motiv, prohlížeč, CDN/cache a SHA256 balíčku. Aktuální balíček je **`1.0.0-beta.16`, build `1000016`**; ověřte beta.15 → beta.16 i starší verzi s existujícími migracemi. Beta.16 nemá nové databázové změny; pro starší aktualizace zůstává migrace šířky pozice z beta.12.
+Použijte privátní licencovanou instalaci **IPS 5.0.20+** s aplikací **Pages** a zálohou databáze i souborů. Kontrola zdrojů proběhla na **5.1.2 (5010202)**. Zaznamenejte verzi IPS, PHP, motiv, prohlížeč, nastavení CDN a cache a SHA256 balíčku. Otestujte přechod z beta.16 na **1.0.0-beta.17 (1000017)** i aktualizaci starší verze s migracemi.
 
 ## Základní instalace
 
-1. V ACP nahrajte `rqblockplacements-1.0.0-beta.16.tar`. Ověřte dokončení instalace, verzi/build `1.0.0-beta.16` / `1000016` a viditelnou ikonu mřížky poblíž spodního konce běžného úzkého menu ACP. Otevřete **Content Placements → Pravidla umístění** a **Content Placements → Nastavení** (anglicky **Placement rules / Settings**). Hlavní záložka používá značku ve všech jazycích, podnabídky zůstávají přeložené. Ověřte podtitul **for Invision Community 5**. Jde o vlastní záložku aplikace, nikoli podmenu nativních reklam nebo Pages.
+1. V ACP nahrajte `rqblockplacements-1.0.0-beta.17.tar`. Ověřte dokončení instalace, verzi/build `1.0.0-beta.17` / `1000017` a viditelnou ikonu mřížky poblíž spodního konce běžného úzkého menu ACP. Otevřete **Content Placements → Pravidla umístění** a **Content Placements → Nastavení** (anglicky **Placement rules / Settings**). Hlavní záložka používá značku ve všech jazycích, podnabídky zůstávají přeložené. Ověřte podtitul **for Invision Community 5**. Jde o vlastní záložku aplikace, nikoli podmenu nativních reklam nebo Pages.
 2. V Pages vytvořte veřejný HTML blok s klíčem `my_new_block`, jednoznačným textem `RQBP TEST` a odkazem. Pokud použijete existující blok, nahraďte `my_new_block` v příkladu jeho skutečným klíčem. Nejprve ověřte běžné nativní zobrazení bloku.
 3. Přidejte pravidlo **CSS selektor — JavaScript** pro skutečnou kategorii, například `#ipsLayout__main .ipsBlockSpacer > li:nth-child(3)`, poloha **za**, první výskyt, bez omezení. Ověřte skutečné HTML a umístění mezi zamýšlenými kategoriemi. Pro stejný cíl vytvořte samostatné pravidlo **CSS selektor — server** a vyzkoušejte je s vypnutým JavaScriptem; pokud nechcete opakování, nezapínejte obě testovací pravidla současně.
 4. Na vhodném kontejneru vyzkoušejte **před**, **inside-start**, **inside-end** a **za**. Před/za musí vytvořit sourozence, inside-start/end prvního/posledního potomka. Ověřte pořadí vůči cíli či kategorii a absenci duplicit.
@@ -15,6 +15,13 @@ Použijte privátní licencovanou testovací instalaci **IPS 5.0.20+** s aplikac
 7. Ověřte, že odkaz na projekt aplikace vede na [PTiCA1/IPS-Content-Placements](https://github.com/PTiCA1/IPS-Content-Placements) a běžné chyby se hlásí přes jeho [Issues](https://github.com/PTiCA1/IPS-Content-Placements/issues). Bezpečnostní problémy mají postupovat podle soukromého hlášení v SECURITY.md.
 
 Přímý přístup: zachovejte skutečný adresář ACP ze své aktuální adresy a otevřete jeho `index.php` s dotazem `?app=rqblockplacements&module=placements&controller=rules`. Přejmenovaný adresář ACP se nesmí změnit. V beta.1 mohla aplikaci otevřít i prázdná položka dole v úzkém menu; beta.2 musí ikonu zobrazit bez nutnosti najetí myší nebo obrazovky širší než 1 900 px.
+
+## Ověření na IPS 5.1.2
+
+- Na čisté instalaci s Forums zkontrolujte hooky `head` a `body` v Core a `postWrapper` v `forums/front/topics/postContainer`. Uložte pravidlo a ověřte v HTML obsah na zvoleném místě.
+- Na aktualizovaném fóru s existujícími pravidly ověřte totéž po vyprázdnění cache a po dalším načtení. Každé pravidlo musí fungovat bez ručního uložení a bez duplicit. Zkontrolujte i hook aplikace třetí strany, pokud je dostupný.
+- Při stránkování bez obnovení celé stránky ověřte, že změna cesty nebo dotazu odstraní původní JavaScriptová umístění. Změna samotné kotvy je má zachovat.
+- Na PHP 8.4 nebo 8.5 zkontrolujte, že při instalaci ani aktualizaci nevznikají varování o implicitně nullable parametrech.
 
 ## Čtyři pozice a HTML kontexty
 
@@ -56,7 +63,7 @@ Přímý přístup: zachovejte skutečný adresář ACP ze své aktuální adres
 
 ## Zachování stávajícího názvu
 
-- Aktualizujte beta.15 na beta.16 přes existující položku aplikace. Klíč `rqblockplacements`, pravidla, nastavení i oprávnění administrátorů musí zůstat zachované; nesmí vzniknout druhá aplikace.
+- Aktualizujte beta.16 na beta.17 přes existující položku aplikace. Klíč `rqblockplacements`, pravidla, nastavení i oprávnění administrátorů musí zůstat zachované; nesmí vzniknout druhá aplikace.
 - Zachovejte standardní název aplikace a hlavní záložky **Content Placements**, podtitul **for Invision Community 5** i přeložené podnabídky. Vlastní názvy administrátora včetně záměrně prázdného textu musí zůstat nedotčené.
 
 ## Filtry a opakování
@@ -80,7 +87,7 @@ Přímý přístup: zachovejte skutečný adresář ACP ze své aktuální adres
 ## Aktualizace a odinstalace
 
 1. V instalované betě uložte reprezentativní CSS/hook pravidla, pořadí a skupiny. V beta.2 ponechte i staré OS volby (Android, iPhone, iPad, Windows a Neznámá); v beta.3 zachovejte volby zařízení. Zazálohujte databázi.
-2. Ověřte **beta.15 (`1000015`) → beta.16 (`1000016`)** nahráním `rqblockplacements-1.0.0-beta.16.tar` přes ACP: tato aktualizace nemá databázovou migraci ani změny pravidel a musí zachovat existující 16znakový sloupec pozice, osmiznakový sloupec režimu i pravidla. Existující `css` musí zůstat JavaScriptovým režimem; `server` a `hook` si musí zachovat režim i hodnoty. Pravidla se nesmějí automaticky převádět ani přepisovat. Nové pravidlo `server` uložte a načtěte bez zkrácení. Vyzkoušejte také starší verzi, například beta.2 (`1000002`) → beta.16, při níž se musí provést rozšíření `VARCHAR(8)` → `VARCHAR(16)` z beta.12 bez změny hodnot a pravidel. Zopakujte částečnou aktualizaci i již rozšířený sloupec; žádné řádky se nesmějí ztratit či resetovat. Opětovné nahrání stejné bety neověřuje aktualizaci. Přístup do editoru beta.2 je potvrzený, pozdější živé ověření stále čeká.
+2. Ověřte **beta.16 (`1000016`) → beta.17 (`1000017`)** nahráním `rqblockplacements-1.0.0-beta.17.tar` přes ACP: tato aktualizace nemá databázovou migraci ani změny pravidel a musí zachovat existující 16znakový sloupec pozice, osmiznakový sloupec režimu i pravidla. Existující `css` musí zůstat JavaScriptovým režimem; `server` a `hook` si musí zachovat režim i hodnoty. Pravidla se nesmějí automaticky převádět ani přepisovat. Nové pravidlo `server` uložte a načtěte bez zkrácení. Vyzkoušejte také starší verzi, například beta.2 (`1000002`) → beta.17, při níž se musí provést rozšíření `VARCHAR(8)` → `VARCHAR(16)` z beta.12 bez změny hodnot a pravidel. Zopakujte částečnou aktualizaci i již rozšířený sloupec; žádné řádky se nesmějí ztratit či resetovat. Opětovné nahrání stejné bety neověřuje aktualizaci. Přístup do editoru beta.2 je potvrzený, pozdější živé ověření stále čeká.
 3. Ověřte zachování pravidel/nastavení a jediné obnovení markerů. Android se musí převést na Mobil + Tablet, iPhone na Mobil, iPad/Kindle/PlayBook na Tablet a Windows/Neznámá na Desktop. Otevření pravidla normalizuje staré hodnoty platforem; uložení těchto tříd zařízení nevyžaduje další změnu schématu. Po další úpravě nesmějí vzniknout duplicity. Běžná navigace i přímá URL musí otevřít stejnou tabulku pravidel.
 4. Bez importu XML ověřte všechny čtyři automatické překlady a zachování vlastních textů podle oddílu výše. Nepodporované jazyky musí nadále používat anglické výchozí texty. Pozdější výslovné obnovení XML má překládat jen tento doplněk; po nativním importu zkontrolujte zamýšlený jazyk.
 5. Na jednorázové testovací instalaci odinstalujte aplikaci. Vlastní tabulky/nastavení/markery mají zmizet, existující Pages bloky zůstat.
@@ -106,7 +113,7 @@ Stabilní 1.0.0 vydejte až po úspěšné instalaci, kontrole oprávnění, ass
 | Nativní assety / původní požadavek | Čeká | |
 | CDN cache hostů | Čeká | |
 | Diagnostika / omezení ACP | Čeká | |
-| Aktualizace starší bety → beta.16 / převod platforem | Čeká | |
+| Aktualizace starší bety → beta.17 / převod platforem | Čeká | |
 | Rozšíření sloupce pozice / opakování / zachování pravidel | Čeká | |
 | Metadata projektu / hlášení chyb | Čeká | |
 | Identita aplikace / název produktu / vlastní názvy | Čeká | |
@@ -117,7 +124,7 @@ Stabilní 1.0.0 vydejte až po úspěšné instalaci, kontrole oprávnění, ass
 
 ## Kód šablony (přidaný v beta.5)
 
-- Ověřte aktualizaci beta.4 → beta.16 se zachováním všech blokových pravidel přes aditivní migraci kódu šablony. Opakování částečné migrace nesmí ztratit data.
+- Ověřte aktualizaci beta.4 → beta.17 se zachováním všech blokových pravidel přes aditivní migraci kódu šablony. Opakování částečné migrace nesmí ztratit data.
 - Zvolte vlastní kód šablony a vložte ukázku Hello world z README. Povolená veřejná stránka musí zobrazit Hello world bez dalšího rozšíření. Uložení a ACP diagnostika mají pouze ověřit syntaxi.
 - Ověřte kód ve všech třech režimech, skupiny/zařízení/URL, vyřazeného hosta, všechny čtyři podporované pozice, opakování a chybějící selektor. JavaScriptové CSS připravuje kód před hledáním cíle v prohlížeči; serverové CSS jej nesmí spustit, dokud nenajde cíl a podporovaný kontext.
 - Omezený administrátor bez rqbp_manage_code nesmí číst kód ani odeslat podvržený formulář, zapnout, duplikovat nebo upravit pravidlo s kódem. Bloková pravidla smí dál spravovat.

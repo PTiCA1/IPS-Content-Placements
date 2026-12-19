@@ -1,12 +1,12 @@
 # ACP beta acceptance test
 
-Status: the owner confirmed that the **beta.2 rule editor works** after the beta.1 ACP fixes. **Device targeting, translations and native upgrades remain pending live verification.** Beta.16 fixes server parsing of duplicate attributes and omitted metadata-list `li` closers in native Pages database output; native verification of the controller lifecycle, selector behavior and scripts remains pending. Retest the native head hook as well. Source publication is separate from this acceptance checklist. Automated mocks and browser fixtures do not establish native installation or upgrade compatibility. Record results before calling the package stable.
+**Live beta.17 verification is pending.** The owner confirmed the editor worked in beta.2. Verify installation, upgrades, placement, targeting and translations on a test forum before a stable release.
 
-Use a licensed, private **IPS 5.0.20+** test installation with **Pages** and a database/file backup. The source-verification baseline is **5.0.20**; record the exact version when testing a later release. Record the PHP version, IPS build, theme, browser, CDN/cache configuration and application TAR SHA256. The current package is **`1.0.0-beta.16`, build `1000016`**; test beta.15 → beta.16 and an earlier-beta upgrade that exercises existing migrations. Beta.16 has no new database changes; retain the beta.12 position-width migration for older upgrades.
+Use a licensed, private **IPS 5.0.20+** installation with **Pages** and a database/file backup. Source checks used **5.1.2 (5010202)**. Record the IPS build, PHP version, theme, browser, CDN/cache configuration and TAR SHA256. Test beta.16 → **1.0.0-beta.17 (1000017)** and an earlier upgrade that exercises existing migrations.
 
 ## Installation and basic placement
 
-1. Upload `rqblockplacements-1.0.0-beta.16.tar` through ACP Applications. Confirm no installer error, version/build `1.0.0-beta.16` / `1000016`, and a visible grid icon near the bottom of the normal compact ACP sidebar. Open **Content Placements → Placement rules**, then **Content Placements → Settings**. The main tab uses the brand in every language; submenus remain localized, such as **Pravidla umístění / Nastavení** in Czech. Confirm the subtitle **for Invision Community 5**. This is a separate application tab, not a submenu of native Advertisements or Pages.
+1. Upload `rqblockplacements-1.0.0-beta.17.tar` through ACP Applications. Confirm no installer error, version/build `1.0.0-beta.17` / `1000017`, and a visible grid icon near the bottom of the normal compact ACP sidebar. Open **Content Placements → Placement rules**, then **Content Placements → Settings**. The main tab uses the brand in every language; submenus remain localized, such as **Pravidla umístění / Nastavení** in Czech. Confirm the subtitle **for Invision Community 5**. This is a separate application tab, not a submenu of native Advertisements or Pages.
 2. Create a public Pages HTML block with the key `my_new_block`, a unique `RQBP TEST` heading and a link. If using an existing block, replace `my_new_block` in the example with its actual key. Confirm its original native display works first.
 3. Create a **CSS selector — JavaScript** rule for a real category, for example `#ipsLayout__main .ipsBlockSpacer > li:nth-child(3)`, **after**, first match, unrestricted audience. Inspect the actual markup and confirm it appears between the intended categories. Create a separate **CSS selector — server** rule for the same target and test it with JavaScript disabled; do not enable both test rules together unless repetition is intended.
 4. Test **before**, **inside-start**, **inside-end** and **after** with a suitable container. Before/after must create siblings; inside-start/end must create the first/last child. Check target/category ordering and absence of duplicated block output.
@@ -15,6 +15,13 @@ Use a licensed, private **IPS 5.0.20+** test installation with **Pages** and a d
 7. Confirm the application project link targets [PTiCA1/IPS-Content-Placements](https://github.com/PTiCA1/IPS-Content-Placements) and ordinary bug reports use its [Issues](https://github.com/PTiCA1/IPS-Content-Placements/issues). Reporting a security issue must follow the private-reporting guidance in SECURITY.md.
 
 Direct navigation fallback: retain the actual ACP directory in your current address and open its `index.php` with `?app=rqblockplacements&module=placements&controller=rules`. A renamed ACP folder must remain unchanged. On beta.1 a blank item near the bottom of the compact sidebar may still open the application; beta.2 must show its icon without depending on hover or a screen wider than 1,900 px.
+
+## IPS 5.1.2 checks
+
+- On a fresh install with Forums, confirm Core offers the `head` and `body` hooks and `forums/front/topics/postContainer` offers `postWrapper`. Save a rule and inspect the resulting HTML at the chosen position.
+- On an upgraded forum with existing rules, repeat after a cache clear and again on a warm cache. Verify the rules render once per selected occurrence without resaving. Check a third-party application hook if available.
+- Navigate between pages without a full reload. Changing the path or query must remove the previous JavaScript placements. Changing only the fragment must preserve them.
+- On PHP 8.4 or 8.5, check the logs for implicit nullable parameter warnings during installation and upgrade.
 
 ## Four positions and HTML contexts
 
@@ -56,7 +63,7 @@ Direct navigation fallback: retain the actual ACP directory in your current addr
 
 ## Preserving the existing product name
 
-- Upgrade beta.15 to beta.16 through the existing application entry. Confirm the key `rqblockplacements`, rules, settings and administrator permissions remain unchanged; no second application should appear.
+- Upgrade beta.16 to beta.17 through the existing application entry. Confirm the key `rqblockplacements`, rules, settings and administrator permissions remain unchanged; no second application should appear.
 - Keep the standard product and main-tab labels **Content Placements**, the subtitle **for Invision Community 5** and localized submenus. Administrator-customized labels, including intentional empty text, must remain intact.
 
 ## Filtering and occurrences
@@ -80,7 +87,7 @@ Direct navigation fallback: retain the actual ACP directory in your current addr
 ## Upgrade and cleanup
 
 1. Save representative CSS and native-hook rules, ordering and group filters in the installed beta. In beta.2, also retain legacy platform selections (Android, iPhone, iPad, Windows and Unknown); in beta.3, retain canonical device choices. Export a backup of the database.
-2. Test **beta.15 (`1000015`) → beta.16 (`1000016`)** using `rqblockplacements-1.0.0-beta.16.tar` through ACP: this update has no database migration or rule changes and must preserve the existing 16-character position field, eight-character mode field and rules. Existing `css` rules must remain JavaScript rules; `server` and `hook` must retain their modes and values. Do not automatically convert or rewrite rules. Save and reload a new `server` rule without truncation. Also test an older version such as beta.2 (`1000002`) → beta.16, which must apply beta.12's `VARCHAR(8)` → `VARCHAR(16)` widening without changing values or rules. Retry a partial upgrade and an already widened column; no rows may be lost or reset. Re-uploading the same beta does **not** establish upgrade compatibility. Beta.2 editor access is confirmed, while subsequent live acceptance remains pending.
+2. Test **beta.16 (`1000016`) → beta.17 (`1000017`)** using `rqblockplacements-1.0.0-beta.17.tar` through ACP: this update has no database migration or rule changes and must preserve the existing 16-character position field, eight-character mode field and rules. Existing `css` rules must remain JavaScript rules; `server` and `hook` must retain their modes and values. Do not automatically convert or rewrite rules. Save and reload a new `server` rule without truncation. Also test an older version such as beta.2 (`1000002`) → beta.17, which must apply beta.12's `VARCHAR(8)` → `VARCHAR(16)` widening without changing values or rules. Retry a partial upgrade and an already widened column; no rows may be lost or reset. Re-uploading the same beta does **not** establish upgrade compatibility. Beta.2 editor access is confirmed, while subsequent live acceptance remains pending.
 3. Confirm rules/settings remain and native hook markers are restored once. Android must become Mobile + Tablet, iPhone Mobile, iPad/Kindle/PlayBook Tablet, and Windows/Unknown Desktop. Opening a rule normalizes old platform values; saving those canonical device values needs no additional schema change. Repeat an edit/reconcile and check no duplicate markers or placements. Normal menu navigation and the direct URL must open the same rule table.
 4. Check all four automatic translations and preservation of custom text as described above, without importing XML. Confirm unsupported locales still use English defaults. A later explicitly requested XML refresh must affect only this application's translations; verify the intended language after native import.
 5. On the disposable test installation, uninstall. Confirm this app's tables/settings/markers are removed and existing Pages blocks still exist.
@@ -106,7 +113,7 @@ Keep stable 1.0.0 pending until installation, assets, permissions, cache isolati
 | Native assets / original request | Pending | |
 | Guest CDN isolation | Pending | |
 | Diagnostics / ACP restrictions | Pending | |
-| Earlier beta → beta.16 upgrade / platform conversion | Pending | |
+| Earlier beta → beta.17 upgrade / platform conversion | Pending | |
 | Position column widening / retry / existing-rule preservation | Pending | |
 | Project / issue-reporting metadata | Pending | |
 | Application identity / product name / custom labels | Pending | |
@@ -117,7 +124,7 @@ Keep stable 1.0.0 pending until installation, assets, permissions, cache isolati
 
 ## Template code (introduced in beta.5)
 
-- Upgrade beta.4 → beta.16 and retain existing block rules through the additive template-code migration. Retrying a partial migration must preserve data.
+- Upgrade beta.4 → beta.17 and retain existing block rules through the additive template-code migration. Retrying a partial migration must preserve data.
 - Choose custom IPS template code and use the Hello world example from README. An eligible front-end request must display Hello world without an additional extension. Save and ACP diagnostics must only validate syntax.
 - Exercise all three placement modes, device/group/URL filters, excluded guests, all four supported positions, repetition and absent selectors. JavaScript CSS prepares code before browser target discovery; server CSS must not execute it until a target and supported context have been found.
 - A restricted administrator without rqbp_manage_code must not read code or submit a forged source, enable, duplicate or edit code rules. Block management remains available.

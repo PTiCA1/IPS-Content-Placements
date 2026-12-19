@@ -3,9 +3,12 @@
 namespace { define('IPS\SUITE_UNIQUE_KEY', 'hook-catalog-test'); }
 
 namespace IPS {
+    class IPS { public static array $ipsApps = ['core', 'forums']; }
     class Application
     {
         public static array $enabled = [];
+        public function __construct(private string $path, public int $long_version) {}
+        public function getApplicationPath(): string { return $this->path; }
         public static function enabledApplications(): array { return self::$enabled; }
     }
     class HookRows implements \IteratorAggregate
@@ -39,6 +42,14 @@ namespace IPS {
             }
             return new HookRows(array_values(array_filter(self::$custom, static fn (array $row): bool =>
                 $row['template_app'] === $where[1] && (!isset($where[2]) || $row['template_name'] === $where[2]))));
+        }
+    }
+}
+
+namespace IPS\Xml {
+    class XMLReader {
+        public static function safeOpen(string $path): \XMLReader|false {
+            return \XMLReader::open($path, null, LIBXML_NONET);
         }
     }
 }
@@ -153,7 +164,7 @@ namespace {
     rejects(static fn () => HookCatalog::wrapper($global, 'body'), 'The default after position must also reject body');
     rejects(static fn () => HookCatalog::wrapper($global, 'layout', 'unknown'), 'Unknown placement types must not get a wrapper');
     same(1, Db::$catalogReads, 'An old catalog cache is rebuilt once');
-    same(3, Store::i()->rqbp_hook_catalog['version'], 'The stored catalog identifies its head-aware format');
+    same(4, Store::i()->rqbp_hook_catalog['version'], 'The stored catalog distinguishes file-backed discovery from the DB-only catalog');
     forgetRequestCatalog();
     same($all, HookCatalog::positions($global, 'layout'), 'The position-aware catalog can be restored from its store');
     same('', HookCatalog::wrapper($global, 'head', 'inside-start'), 'A cached empty head wrapper stays valid');
@@ -222,5 +233,52 @@ namespace {
     same('{expression="\\IPS\\rqblockplacements\\Runtime::hook(7)" raw="true"}', \IPS\Theme\CustomTemplate::$saved['rqbp_rule_7']['content'], 'Generated marker content remains fixed code with an integer rule identifier');
     same(Application::RQBP_BUILD, \IPS\Theme\CustomTemplate::$saved['rqbp_rule_7']['version'], 'Registry markers use the current application build');
     same(false, isset(Store::i()->custom_templates) || isset(Store::i()->custom_templates_rows), 'Registry reconciliation invalidates both native template stores');
+
+    // Simulate an IPS upgrade with obsolete built-in rows and an active third-party template.
+    $directory = sys_get_temp_dir() . '/rqbp-' . bin2hex(random_bytes(8));
+    mkdir($directory . '/data', 0700, true);
+    try {
+        $path = 'core/front/example/panel';
+        file_put_contents($directory . '/data/themehooks.json', json_encode([
+            $path => ['panel', 'heading', 'unsafe', 'absent', 'wrongApp', 'adminOnly'],
+        ], JSON_THROW_ON_ERROR));
+        file_put_contents($directory . '/data/theme.xml', <<<'XML'
+<theme>
+  <template template_app="core" template_location="front" template_group="example" template_name="panel"><![CDATA[
+    <section data-ips-hook="panel"><h2 data-ips-hook='heading'>Example</h2></section>
+    <div data-ips-hook="undeclared"></div><a><div data-ips-hook="unsafe"></div></a>
+  ]]></template>
+  <template template_app="core" template_location="admin" template_group="example" template_name="panel"><![CDATA[<div data-ips-hook="adminOnly"></div>]]></template>
+  <template template_app="other" template_location="front" template_group="example" template_name="panel"><![CDATA[<div data-ips-hook="wrongApp"></div>]]></template>
+</theme>
+XML);
+        \IPS\Application::$enabled = [
+            'core' => new \IPS\Application($directory, 5002007),
+            'thirdparty' => (object) ['long_version' => 10000],
+        ];
+        Db::$templates = [
+            source('panel', '<p data-ips-hook="panel"></p><div data-ips-hook="stale"></div>'),
+            source('card', '<div data-ips-hook="card"></div>', 'thirdparty'),
+        ];
+        forgetRequestCatalog();
+        same(['before', 'after'], HookCatalog::positions($path, 'panel'), 'IPS 5.0 uses the installed database template');
+        \IPS\Application::$enabled['core']->long_version = 5010202;
+        forgetRequestCatalog();
+        same($all, HookCatalog::positions($path, 'panel'), 'IPS 5.1 uses current markup even with a conflicting database row');
+        same(['before', 'after'], HookCatalog::positions($path, 'heading'), 'Packaged headings allow sibling placements only');
+        same(['panel', 'heading'], array_keys(HookCatalog::options()[$path]), 'Only declared safe front hooks from the correct application survive');
+        same($all, HookCatalog::positions('thirdparty/front/example/card', 'card'), 'Third-party database hooks remain available on IPS 5.1');
+        Db::$templates = [];
+        Rule::$records = [$rule(7, $path, 'panel', 'inside-end')];
+        \IPS\Theme\CustomTemplate::$saved = \IPS\Theme\CustomTemplate::$deleted = [];
+        HookRegistry::reconcile();
+        same(['rqbp_rule_7'], array_keys(\IPS\Theme\CustomTemplate::$saved), 'An empty template table still permits rebuilding valid hook markers');
+        same(['rqbp_rule_99'], \IPS\Theme\CustomTemplate::$deleted, 'Reconciliation preserves the valid marker after upgrade');
+    } finally {
+        unlink($directory . '/data/themehooks.json');
+        unlink($directory . '/data/theme.xml');
+        rmdir($directory . '/data');
+        rmdir($directory);
+    }
     echo "Hook catalog and registry boundary tests: {$checks} passed\n";
 }

@@ -4,13 +4,15 @@ for Invision Community 5
 
 [GitHub project](https://github.com/PTiCA1/IPS-Content-Placements) · [Issues](https://github.com/PTiCA1/IPS-Content-Placements/issues)
 
-**[Beta.16 pre-release](https://github.com/PTiCA1/IPS-Content-Placements/releases/tag/v1.0.0-beta.16)** · **[Download TAR](https://github.com/PTiCA1/IPS-Content-Placements/releases/download/v1.0.0-beta.16/rqblockplacements-1.0.0-beta.16.tar)** · [SHA256SUMS](https://github.com/PTiCA1/IPS-Content-Placements/releases/download/v1.0.0-beta.16/SHA256SUMS)
+**[Beta.17 pre-release](https://github.com/PTiCA1/IPS-Content-Placements/releases/tag/v1.0.0-beta.17)** · **[Download TAR](https://github.com/PTiCA1/IPS-Content-Placements/releases/download/v1.0.0-beta.17/rqblockplacements-1.0.0-beta.17.tar)** · [SHA256SUMS](https://github.com/PTiCA1/IPS-Content-Placements/releases/download/v1.0.0-beta.17/SHA256SUMS)
 
-Optional XML: [CS](https://github.com/PTiCA1/IPS-Content-Placements/releases/download/v1.0.0-beta.16/rqblockplacements-1.0.0-beta.16-cs.xml) · [SK](https://github.com/PTiCA1/IPS-Content-Placements/releases/download/v1.0.0-beta.16/rqblockplacements-1.0.0-beta.16-sk.xml) · [PL](https://github.com/PTiCA1/IPS-Content-Placements/releases/download/v1.0.0-beta.16/rqblockplacements-1.0.0-beta.16-pl.xml) · [DE](https://github.com/PTiCA1/IPS-Content-Placements/releases/download/v1.0.0-beta.16/rqblockplacements-1.0.0-beta.16-de.xml). The TAR already contains all four translations; separate XML downloads are optional.
+Optional XML: [CS](https://github.com/PTiCA1/IPS-Content-Placements/releases/download/v1.0.0-beta.17/rqblockplacements-1.0.0-beta.17-cs.xml) · [SK](https://github.com/PTiCA1/IPS-Content-Placements/releases/download/v1.0.0-beta.17/rqblockplacements-1.0.0-beta.17-sk.xml) · [PL](https://github.com/PTiCA1/IPS-Content-Placements/releases/download/v1.0.0-beta.17/rqblockplacements-1.0.0-beta.17-pl.xml) · [DE](https://github.com/PTiCA1/IPS-Content-Placements/releases/download/v1.0.0-beta.17/rqblockplacements-1.0.0-beta.17-de.xml). The TAR already contains all four translations; separate XML downloads are optional.
 
 Place an existing Invision Community Pages block or custom IPS template code before, inside at the start, inside at the end or after a CSS target or native theme hook, with rules for platforms, groups, applications and URLs. Original standalone application, MIT licensed. [Česky](README.cs.md).
 
-**1.0.0-beta.16 — build 1000016.** Fixes server parsing of native Pages database record-image links with duplicate attributes and metadata lists with omitted `li` closing tags. In beta.15, these structures could reject the controller fragment even when the CSS selector matched in the browser. Server placement is limited to supported main-controller HTML; it does not process the complete page shell. Existing rules keep their modes, and no database schema change is required. Includes complete Czech, Slovak, Polish and German translations. Targets **Invision Community 5.0.20+**, with API and template-compiler checks against the **5.0.20** source code. Native installation, server-selector placement, head placement and upgrade acceptance remain pending before a stable release. See [security boundaries](SECURITY.md) and the [dated audit report](docs/SECURITY-AUDIT-2026-10-25.md). Purge existing CDN/reverse-proxy cache for affected URLs after upgrading.
+**1.0.0-beta.17 — build 1000017.** Restores native hook selection for built-in apps such as Core and Forums on IPS 5.1, including fresh installs with an empty template table. Browser placements are cleared when IPS changes the page URL through its history API. The installer uses explicit nullable parameters for PHP 8.4 and 8.5.
+
+Targets **Invision Community 5.0.20+**. API, template compiler, response header and precompiled hook checks ran against **5.1.2 (5010202)**. Live ACP installation and upgrade testing are still pending. Purge any CDN or reverse-proxy cache for affected URLs after upgrading. See [security boundaries](SECURITY.md) and the [earlier audit](docs/SECURITY-AUDIT-2026-10-25.md).
 
 ## What this release does
 
@@ -83,9 +85,9 @@ ACP save and diagnostics do not render a Pages block or execute template express
 
 Requirements: licensed Invision Community 5.0.20+, custom applications permitted, and ACP application-management access. Pages is required for block rules; custom template rules can run without it. Use a test installation and a database/file backup.
 
-Upgrade the existing application rather than installing a second copy. The internal key `rqblockplacements` and release filename prefix remain unchanged. The upgrade refreshes the application's standard names while preserving administrator-customized text, rules and settings. Beta.16 has no new schema migration: `server` fits the existing eight-character mode column, and old `css` and `hook` values remain unchanged. When upgrading an older beta, beta.12 still widens `rqbp_rules.rule_position` from `VARCHAR(8)` to `VARCHAR(16)` without rewriting existing before/after values; that migration can be retried after a partial upgrade.
+Upgrade the existing `rqblockplacements` application in ACP. Beta.17 rebuilds native hook markers from saved rules and preserves their modes, settings and administrator-customized text. Upgrading from beta.16 requires no database changes. Earlier builds still receive the beta.12 migration that widens `rqbp_rules.rule_position` from `VARCHAR(8)` to `VARCHAR(16)`.
 
-1. Download [rqblockplacements-1.0.0-beta.16.tar](https://github.com/PTiCA1/IPS-Content-Placements/releases/download/v1.0.0-beta.16/rqblockplacements-1.0.0-beta.16.tar) from the [beta.16 pre-release](https://github.com/PTiCA1/IPS-Content-Placements/releases/tag/v1.0.0-beta.16), or use the file in `dist/`. To verify with `shasum -a 256 -c SHA256SUMS`, keep `SHA256SUMS` and all four translation XML files in the same directory as the TAR. Installation itself requires only the TAR.
+1. Download [rqblockplacements-1.0.0-beta.17.tar](https://github.com/PTiCA1/IPS-Content-Placements/releases/download/v1.0.0-beta.17/rqblockplacements-1.0.0-beta.17.tar) from the [beta.17 pre-release](https://github.com/PTiCA1/IPS-Content-Placements/releases/tag/v1.0.0-beta.17), or use the file in `dist/`. To verify with `shasum -a 256 -c SHA256SUMS`, keep `SHA256SUMS` and all four translation XML files in the same directory as the TAR. Installation itself requires only the TAR.
 2. Open **ACP → System → Applications**, choose the upload/install action and upload the **TAR**. The GitHub source ZIP is not the installable application.
 3. Open **ACP → Content Placements → Placement rules**. This is the application's own tab near the bottom of the sidebar, not an entry under native Advertisements or Pages. The standard main tab name is **Content Placements** in every language; for example, the Czech submenu is **Pravidla umístění**. Allow access to the `rqbp_manage` permission for other administrators who need it.
 4. Create a simple existing Pages HTML block, then add a placement rule. Start with one known CSS selector or native hook, the first occurrence, all platforms and no audience/URL restriction.
@@ -110,7 +112,7 @@ Each translation covers all application strings. Installation and ACP upgrades f
 
 No separate XML import is required for these existing languages. Custom text, including an intentional empty value, is preserved. Upgrades fill missing keys; changing an existing translated value requires an explicit refresh. Beta.9 also renames the exact known standard product labels from earlier betas; different custom labels stay unchanged. Other languages keep English defaults. The application does not create a language, switch the site's default language or change language metadata.
 
-The release also provides optional `rqblockplacements-1.0.0-beta.16-cs.xml`, `-sk.xml`, `-pl.xml` and `-de.xml` files, bundled in the TAR as `resources/lang-{cs,sk,pl,de}.xml`. Use the appropriate XML in ACP Languages for an explicit translation refresh or a language added after application installation. These files translate only this application. Back up the intended language before an optional native XML import, whose metadata behavior belongs to IPS.
+The release also provides optional `rqblockplacements-1.0.0-beta.17-cs.xml`, `-sk.xml`, `-pl.xml` and `-de.xml` files, bundled in the TAR as `resources/lang-{cs,sk,pl,de}.xml`. Use the appropriate XML in ACP Languages for an explicit translation refresh or a language added after application installation. These files translate only this application. Back up the intended language before an optional native XML import, whose metadata behavior belongs to IPS.
 
 ## Rules and troubleshooting
 
@@ -133,17 +135,21 @@ npm run test:build
 npx playwright install chromium
 npm run test:browser
 python3 tools/build.py --check-reproducible
-python3 tools/validate.py --archive dist/rqblockplacements-1.0.0-beta.16.tar
+python3 tools/validate.py --archive dist/rqblockplacements-1.0.0-beta.17.tar
 ```
 
-Tools require PHP (tested with 8.3), Python 3.10+ and Node 20+ for browser tests. `PHP_BINARY` can point to a specific PHP executable. Browser tests can use `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` instead of a downloaded Chromium. The builder reads the original `application/resources/lang/{en,cs,sk,pl,de}.php` arrays and generates native `data/lang.xml`, `data/installLang.json` and all four translation XML files.
+Tools require PHP (tested with 8.2 through 8.5), Python 3.10+ and Node 20+ for browser tests. `PHP_BINARY` can point to a specific PHP executable. Browser tests can use `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` instead of a downloaded Chromium. The builder reads the original `application/resources/lang/{en,cs,sk,pl,de}.php` arrays and generates native `data/lang.xml`, `data/installLang.json` and all four translation XML files.
 
 The TAR has `data/application.json` at its root. File ordering, modes, ownership and timestamps are normalized; `SOURCE_DATE_EPOCH` defaults to `0`. `dist/SHA256SUMS` covers the TAR and the four separate translation XML files. The installer reads the bundled XML translations; Git metadata, node modules, authoring language arrays, unversioned upgrade work and parent workspace files remain excluded. See [development and release notes](docs/DEVELOPMENT.md).
 
-Optional read-only API contract check against a separately obtained local platform:
+Optional checks use a local licensed IPS 5.1 distribution with Forums. Platform files stay outside the package.
 
 ```sh
-python3 tools/validate.py --ips-source /absolute/path/to/ips_v5.0.20
+IPS_SOURCE=/absolute/path/to/ips_v5.1.2
+python3 tools/validate.py --ips-source "$IPS_SOURCE"
+RQBP_IPS_THEME_SOURCE="$IPS_SOURCE" php tests/ips-hooks.php
+RQBP_IPS_THEME_SOURCE="$IPS_SOURCE" php tests/template-content.php
+RQBP_IPS_OUTPUT_SOURCE="$IPS_SOURCE" php tests/page-cache.php
 ```
 
 These checks establish syntax, metadata and selected behavior. They do not substitute for the native ACP install/upgrade and block-rendering acceptance test.

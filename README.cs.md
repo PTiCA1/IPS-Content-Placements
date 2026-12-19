@@ -4,13 +4,15 @@ for Invision Community 5
 
 [Projekt na GitHubu](https://github.com/PTiCA1/IPS-Content-Placements) · [Hlášení chyb](https://github.com/PTiCA1/IPS-Content-Placements/issues)
 
-**[Testovací vydání beta.16](https://github.com/PTiCA1/IPS-Content-Placements/releases/tag/v1.0.0-beta.16)** · **[Stáhnout TAR](https://github.com/PTiCA1/IPS-Content-Placements/releases/download/v1.0.0-beta.16/rqblockplacements-1.0.0-beta.16.tar)** · [SHA256SUMS](https://github.com/PTiCA1/IPS-Content-Placements/releases/download/v1.0.0-beta.16/SHA256SUMS)
+**[Testovací vydání beta.17](https://github.com/PTiCA1/IPS-Content-Placements/releases/tag/v1.0.0-beta.17)** · **[Stáhnout TAR](https://github.com/PTiCA1/IPS-Content-Placements/releases/download/v1.0.0-beta.17/rqblockplacements-1.0.0-beta.17.tar)** · [SHA256SUMS](https://github.com/PTiCA1/IPS-Content-Placements/releases/download/v1.0.0-beta.17/SHA256SUMS)
 
-Volitelná XML: [CS](https://github.com/PTiCA1/IPS-Content-Placements/releases/download/v1.0.0-beta.16/rqblockplacements-1.0.0-beta.16-cs.xml) · [SK](https://github.com/PTiCA1/IPS-Content-Placements/releases/download/v1.0.0-beta.16/rqblockplacements-1.0.0-beta.16-sk.xml) · [PL](https://github.com/PTiCA1/IPS-Content-Placements/releases/download/v1.0.0-beta.16/rqblockplacements-1.0.0-beta.16-pl.xml) · [DE](https://github.com/PTiCA1/IPS-Content-Placements/releases/download/v1.0.0-beta.16/rqblockplacements-1.0.0-beta.16-de.xml). TAR už obsahuje všechny čtyři překlady; samostatné stahování XML je volitelné.
+Volitelná XML: [CS](https://github.com/PTiCA1/IPS-Content-Placements/releases/download/v1.0.0-beta.17/rqblockplacements-1.0.0-beta.17-cs.xml) · [SK](https://github.com/PTiCA1/IPS-Content-Placements/releases/download/v1.0.0-beta.17/rqblockplacements-1.0.0-beta.17-sk.xml) · [PL](https://github.com/PTiCA1/IPS-Content-Placements/releases/download/v1.0.0-beta.17/rqblockplacements-1.0.0-beta.17-pl.xml) · [DE](https://github.com/PTiCA1/IPS-Content-Placements/releases/download/v1.0.0-beta.17/rqblockplacements-1.0.0-beta.17-de.xml). TAR už obsahuje všechny čtyři překlady; samostatné stahování XML je volitelné.
 
 Samostatná aplikace pro vkládání Pages bloků nebo vlastního kódu šablony IPS před cíl, dovnitř na jeho začátek, dovnitř na jeho konec nebo za cíl CSS selektoru či nativního hooku. Má vlastní pravidla pro zařízení, skupiny, aplikace a URL. Vlastní kód doplňku je pod licencí MIT. [English](README.md).
 
-**1.0.0-beta.16 — sestavení 1000016.** Opravuje serverové parsování odkazů na obrázky záznamů nativní Pages databáze s duplicitními atributy a seznamů metadat s vynechaným ukončením `li`. V beta.15 mohly tyto struktury způsobit odmítnutí fragmentu kontroleru, přestože CSS selektor v prohlížeči správně odpovídal cíli. Serverové vložení zpracovává pouze podporované HTML hlavního kontroleru, nikoli celou kostru stránky. Existující pravidla si ponechávají svůj režim a schéma databáze se nemění. Obsahuje úplnou češtinu, slovenštinu, polštinu a němčinu. Určeno pro **Invision Community 5.0.20+**. Kontroly API a překladače šablon proběhly proti zdrojům verze **5.0.20**. Skutečná instalace, serverové selektory, vkládání do head a aktualizace ještě čekají na ověření před stabilním vydáním. [Výsledky datovaného auditu a jeho meze](docs/SECURITY-AUDIT-2026-10-25.md). Po aktualizaci vyprázdněte existující CDN/reverzní proxy cache dotčených URL.
+**1.0.0-beta.17 — sestavení 1000017.** Na IPS 5.1 se v editoru opět nabízejí nativní hooky vestavěných aplikací včetně Core a Forums. Oprava funguje i na čisté instalaci s prázdnou tabulkou šablon. Při změně adresy přes historii IPS prohlížeč odstraní původní JavaScriptová umístění. Instalační metody teď u parametrů pro dávkové zpracování výslovně povolují hodnotu `null`, čímž odstraňují varování PHP 8.4 a 8.5.
+
+Cílová verze zůstává **Invision Community 5.0.20+**. Kontroly API, překladače šablon, hlaviček odpovědi a předkompilovaných hooků proběhly proti **5.1.2 (5010202)**. Instalaci a aktualizaci přes ACP je ještě potřeba ověřit na testovacím fóru. Po aktualizaci vyprázdněte cache CDN nebo reverzní proxy pro dotčené adresy. Viz [bezpečnostní omezení](SECURITY.md) a [dřívější audit](docs/SECURITY-AUDIT-2026-10-25.md).
 
 ## Funkce této verze
 
@@ -83,9 +85,9 @@ Uložení a diagnostika v ACP nevykreslují Pages blok ani nespouštějí šablo
 
 Potřebujete licencované Invision Community 5.0.20+, povolené vlastní aplikace a oprávnění instalovat je v ACP. Pages jsou potřeba pro pravidla s bloky; vlastní kód může fungovat i bez Pages. Použijte testovací instalaci a zálohu databáze i souborů.
 
-Aktualizujte existující aplikaci, neinstalujte druhou kopii. Interní klíč `rqblockplacements` i předpona názvu balíčku zůstávají stejné. Aktualizace obnoví standardní názvy aplikace a zachová vlastní úpravy textů, pravidla i nastavení. Beta.16 nemá novou migraci schématu: `server` se vejde do existujícího osmiznakového sloupce režimu a staré hodnoty `css` a `hook` zůstávají beze změny. Při aktualizaci starší bety se nadále provede rozšíření `rqbp_rules.rule_position` z `VARCHAR(8)` na `VARCHAR(16)` zavedené v beta.12, bez přepsání existujících hodnot před/za; tuto migraci lze po částečné aktualizaci zopakovat.
+V ACP aktualizujte existující aplikaci s klíčem `rqblockplacements`. Beta.17 obnoví značky hooků podle uložených pravidel. Zachová jejich režimy, nastavení i vlastní úpravy textů. Aktualizace z beta.16 nemění schéma databáze. Pro starší verze zůstává v platnosti rozšíření sloupce `rqbp_rules.rule_position` z `VARCHAR(8)` na `VARCHAR(16)` zavedené v beta.12.
 
-1. Stáhněte [rqblockplacements-1.0.0-beta.16.tar](https://github.com/PTiCA1/IPS-Content-Placements/releases/download/v1.0.0-beta.16/rqblockplacements-1.0.0-beta.16.tar) z [testovacího vydání beta.16](https://github.com/PTiCA1/IPS-Content-Placements/releases/tag/v1.0.0-beta.16), případně použijte soubor z `dist/`. Pro ověření příkazem `shasum -a 256 -c SHA256SUMS` mějte ve stejném adresáři také `SHA256SUMS` a všechna čtyři překladová XML. Pro samotnou instalaci stačí TAR.
+1. Stáhněte [rqblockplacements-1.0.0-beta.17.tar](https://github.com/PTiCA1/IPS-Content-Placements/releases/download/v1.0.0-beta.17/rqblockplacements-1.0.0-beta.17.tar) z [testovacího vydání beta.17](https://github.com/PTiCA1/IPS-Content-Placements/releases/tag/v1.0.0-beta.17), případně použijte soubor z `dist/`. Pro ověření příkazem `shasum -a 256 -c SHA256SUMS` mějte ve stejném adresáři také `SHA256SUMS` a všechna čtyři překladová XML. Pro samotnou instalaci stačí TAR.
 2. V **ACP → System → Applications** zvolte nahrání/instalaci aplikace a nahrajte **TAR**. ZIP zdrojového repozitáře se neinstaluje.
 3. Otevřete **ACP → Content Placements → Pravidla umístění** (anglicky **Placement rules**). Standardní název hlavní záložky je ve všech jazycích **Content Placements**, podnabídky zůstávají přeložené. Jde o vlastní záložku aplikace poblíž spodního konce postranního menu, nikoli položku uvnitř nativních reklam nebo Pages. Dalším administrátorům případně přidělte oprávnění `rqbp_manage`.
 4. V Pages vytvořte jednoduchý HTML blok a přidejte pravidlo pro jeden známý CSS selektor nebo hook. Začněte prvním výskytem, všemi platformami a bez omezení skupin či URL.
@@ -110,7 +112,7 @@ Každý překlad obsahuje všechny texty aplikace. Instalace i aktualizace přes
 
 Pro tyto existující jazyky není samostatný import XML potřeba. Vlastní texty včetně záměrně prázdných hodnot se nepřepisují. Aktualizace doplní chybějící klíče; změnu existujícího překladu provedete výslovným obnovením. Beta.9 navíc přejmenuje přesně známé standardní názvy z předchozích bet; odlišné vlastní názvy zůstanou zachované. Ostatním jazykům zůstávají anglické výchozí texty. Aplikace nevytváří nový jazyk, nepřepíná výchozí jazyk webu ani nemění metadata jazyků.
 
-Vydání obsahuje také volitelná `rqblockplacements-1.0.0-beta.16-cs.xml`, `-sk.xml`, `-pl.xml` a `-de.xml`; uvnitř TAR jsou jako `resources/lang-{cs,sk,pl,de}.xml`. Příslušné XML použijte ve správě jazyků ACP pro výslovné obnovení překladu nebo jazyk přidaný až po instalaci aplikace. Soubory překládají pouze tento doplněk. Před volitelným nativním importem zamýšlený jazyk zálohujte; zacházení s metadaty při tomto importu řídí IPS.
+Vydání obsahuje také volitelná `rqblockplacements-1.0.0-beta.17-cs.xml`, `-sk.xml`, `-pl.xml` a `-de.xml`; uvnitř TAR jsou jako `resources/lang-{cs,sk,pl,de}.xml`. Příslušné XML použijte ve správě jazyků ACP pro výslovné obnovení překladu nebo jazyk přidaný až po instalaci aplikace. Soubory překládají pouze tento doplněk. Před volitelným nativním importem zamýšlený jazyk zálohujte; zacházení s metadaty při tomto importu řídí IPS.
 
 ## Pravidla a diagnostika
 
@@ -131,17 +133,21 @@ npm run test:build
 npx playwright install chromium
 npm run test:browser
 python3 tools/build.py --check-reproducible
-python3 tools/validate.py --archive dist/rqblockplacements-1.0.0-beta.16.tar
+python3 tools/validate.py --archive dist/rqblockplacements-1.0.0-beta.17.tar
 ```
 
-Potřebujete PHP (ověřeno s 8.3), Python 3.10+ a pro test prohlížeče Node 20+. `PHP_BINARY` může určit jinou binárku PHP; `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` vlastní Chrome/Chromium. Překlady se generují z vlastních PHP polí `application/resources/lang/{en,cs,sk,pl,de}.php`.
+Potřebujete PHP (ověřeno s 8.2 až 8.5), Python 3.10+ a pro test prohlížeče Node 20+. `PHP_BINARY` může určit jinou binárku PHP; `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` vlastní Chrome/Chromium. Překlady se generují z vlastních PHP polí `application/resources/lang/{en,cs,sk,pl,de}.php`.
 
 TAR má v kořeni `data/application.json`. Pořadí souborů, práva, vlastník i časy jsou normalizované. `SOURCE_DATE_EPOCH` má výchozí hodnotu `0`; stejné zdroje tedy vytvářejí stejné bajty. `dist/SHA256SUMS` ověřuje TAR i čtyři samostatná překladová XML. Instalátor čte přibalené překlady XML. Skript balí pouze vlastní aplikační adresář. Další informace jsou v [dokumentaci vývoje](docs/DEVELOPMENT.md).
 
-Volitelně lze jen pro čtení zkontrolovat několik API signatur podle samostatně získaných lokálních zdrojů:
+Volitelné kontroly používají lokální licencovanou distribuci IPS 5.1 s aplikací Forums. Soubory fóra zůstávají mimo balíček.
 
 ```sh
-python3 tools/validate.py --ips-source /absolutni/cesta/ips_v5.0.20
+IPS_SOURCE=/absolutni/cesta/ips_v5.1.2
+python3 tools/validate.py --ips-source "$IPS_SOURCE"
+RQBP_IPS_THEME_SOURCE="$IPS_SOURCE" php tests/ips-hooks.php
+RQBP_IPS_THEME_SOURCE="$IPS_SOURCE" php tests/template-content.php
+RQBP_IPS_OUTPUT_SOURCE="$IPS_SOURCE" php tests/page-cache.php
 ```
 
 Automatické kontroly ověřují syntaxi, metadata a vybrané chování. Nepotvrzují skutečnou instalaci, aktualizaci ani kompletní vykreslení bloku v IPS.

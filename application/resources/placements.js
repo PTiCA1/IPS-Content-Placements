@@ -240,7 +240,7 @@
         if (window.jQuery) {
             window.jQuery(document).trigger('contentChange', [window.jQuery(wrapper)]);
         } else {
-            document.dispatchEvent(new CustomEvent('contentChange', { detail: { root: wrapper } }));
+            document.dispatchEvent(new CustomEvent('contentChange', { detail: { newContent: wrapper, root: wrapper } }));
         }
     }
 
@@ -465,6 +465,8 @@
         refresh(event.detail || document);
     });
 
+    // IPS announces pushState and replaceState before the new content arrives.
+    window.addEventListener('historychange', invalidateIfStale);
     window.addEventListener('popstate', () => refresh(document));
     window.addEventListener('hashchange', () => refresh(document));
 
