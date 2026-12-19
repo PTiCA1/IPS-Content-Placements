@@ -7,7 +7,7 @@ if (!\defined('\IPS\SUITE_UNIQUE_KEY')) { exit; }
 /** Frontend hooks with an explicit wrapper policy for every safe insertion position. */
 final class HookCatalog
 {
-    private const CACHE_VERSION = 3;
+    private const CACHE_VERSION = 4;
     private const FLOW_CONTAINERS = ['div', 'section', 'article', 'aside', 'header', 'footer', 'main', 'nav', 'li', 'form', 'figure', 'blockquote'];
     private const LIST_CONTAINERS = ['ul', 'ol', 'menu'];
     private const SIBLING_ANCHORS = ['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6'];
@@ -71,36 +71,80 @@ final class HookCatalog
                 return self::$catalog = $cached['hooks'];
             }
         }
-        self::$catalog = [];
-        foreach (\IPS\Db::i()->select('*', 'core_theme_templates', [['template_location=? AND template_has_hookpoints=?', 'front', 1]]) as $row) {
-            if (!isset($enabled[$row['template_app']])) { continue; }
-            $path = $row['template_app'] . '/front/' . $row['template_group'] . '/' . $row['template_name'];
+        $catalog = [];
+        foreach (self::templates($enabled) as [$path, $source, $declared]) {
             // Mask comments and template expressions without evaluating source code.
             $content = preg_replace_callback('/<!--.*?(?:-->|$)|\{\{.*?\}\}|\{[^{}]*\}/s',
-                static fn (array $match): string => str_repeat(' ', strlen($match[0])), $row['template_content']);
+                static fn (array $match): string => str_repeat(' ', strlen($match[0])), $source);
             preg_match_all(self::TAG_PATTERN, $content, $matches, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
             foreach ($matches as $match) {
                 if (str_starts_with($match[0][0], '</')) { continue; }
                 $tag = strtolower($match[1][0]);
                 $name = self::hookName($match[0][0]);
-                if ($name === null) { continue; }
+                if ($name === null || ($declared !== null && !in_array($name, $declared, true))) { continue; }
                 $positions = self::safePositions($tag, self::ancestors(substr($content, 0, $match[0][1])));
-                if (isset(self::$catalog[$path][$name])) {
+                if (isset($catalog[$path][$name])) {
                     // A native hook can occur more than once. Every occurrence must
                     // accept both the position and the same wrapper element.
-                    $positions = array_intersect_assoc(self::$catalog[$path][$name]['positions'], $positions);
+                    $positions = array_intersect_assoc($catalog[$path][$name]['positions'], $positions);
                 }
-                self::$catalog[$path][$name] = ['tag' => $tag, 'positions' => $positions];
+                $catalog[$path][$name] = ['tag' => $tag, 'positions' => $positions];
             }
         }
-        foreach (self::$catalog as $path => &$hooks) {
+        foreach ($catalog as $path => &$hooks) {
             $hooks = array_filter($hooks, static fn (array $meta): bool => (bool) $meta['positions']);
-            if (!$hooks) { unset(self::$catalog[$path]); }
+            if (!$hooks) { unset($catalog[$path]); }
         }
         unset($hooks);
-        ksort(self::$catalog);
-        $store->rqbp_hook_catalog = ['version' => self::CACHE_VERSION, 'fingerprint' => $fingerprint, 'hooks' => self::$catalog];
-        return self::$catalog;
+        ksort($catalog);
+        $store->rqbp_hook_catalog = ['version' => self::CACHE_VERSION, 'fingerprint' => $fingerprint, 'hooks' => $catalog];
+        return self::$catalog = $catalog;
+    }
+
+    /** IPS 5.1 precompiles its own templates. Rows left by an upgrade can be stale. */
+    private static function templates(array $enabled): \Generator
+    {
+        if ((int) ($enabled['core']->long_version ?? 0) >= 5010000) {
+            foreach (\IPS\IPS::$ipsApps as $key) {
+                if (!isset($enabled[$key])) { continue; }
+                yield from self::packagedTemplates($key, $enabled[$key]->getApplicationPath() . '/data');
+                unset($enabled[$key]);
+            }
+        }
+        if (!$enabled) { return; }
+        foreach (\IPS\Db::i()->select('*', 'core_theme_templates', [['template_location=? AND template_has_hookpoints=?', 'front', 1]]) as $row) {
+            if (!isset($enabled[$row['template_app']])) { continue; }
+            $path = $row['template_app'] . '/front/' . $row['template_group'] . '/' . $row['template_name'];
+            yield [$path, $row['template_content'], null];
+        }
+    }
+
+    /** The hook list supplies names only. Read the matching markup to validate each insertion context. */
+    private static function packagedTemplates(string $app, string $data): \Generator
+    {
+        $manifest = $data . '/themehooks.json';
+        if (!is_file($manifest)) { return; }
+        $hooks = json_decode(file_get_contents($manifest), true, 512, JSON_THROW_ON_ERROR);
+        if (!$hooks) { return; }
+        $reader = \IPS\Xml\XMLReader::safeOpen($data . '/theme.xml');
+        if (!$reader) { throw new \RuntimeException('Unable to open the application theme'); }
+        try {
+            while ($reader->read()) {
+                if ($reader->nodeType === \XMLReader::DOC_TYPE) {
+                    throw new \UnexpectedValueException('Unexpected document type in the application theme');
+                }
+                if ($reader->nodeType !== \XMLReader::ELEMENT || $reader->depth !== 1 || $reader->name !== 'template'
+                    || $reader->getAttribute('template_location') !== 'front' || $reader->getAttribute('template_app') !== $app) {
+                    continue;
+                }
+                $path = $app . '/front/' . $reader->getAttribute('template_group') . '/' . $reader->getAttribute('template_name');
+                if (is_array($hooks[$path] ?? null)) {
+                    yield [$path, $reader->readString(), $hooks[$path]];
+                }
+            }
+        } finally {
+            $reader->close();
+        }
     }
 
     private static function hookName(string $tag): ?string

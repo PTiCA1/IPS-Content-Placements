@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.0-beta.17 — 2026-12-19
+
+Build `1000017` restores native hook discovery on Invision Community 5.1.
+
+- Use the hook manifest and matching front-end template markup for enabled built-in applications on IPS 5.1. Beta.16 could miss these hooks on fresh installations or use outdated database rows after an upgrade. Retain the database lookup for IPS 5.0 and third-party apps.
+- Refresh the catalog cache and rebuild valid hook markers from saved rules. The upgrade from beta.16 preserves rules, permissions and settings without a schema migration.
+- Remove stale JavaScript placements when IPS changes the page path or query through `historychange`. Pass inserted content to native `contentChange` listeners through `detail.newContent`.
+- Use explicitly nullable installer parameters to avoid deprecation notices on PHP 8.4 and 8.5.
+- Check the IPS 5.1.2 (5010202) API, template compiler, response headers and all 1,512 offered positions in 110 precompiled front-end templates. The minimum target remains 5.0.20. Live ACP installation and upgrade acceptance are pending.
+
 ## 1.0.0-beta.16 — 2026-10-26
 
 Build `1000016`; Pages database parser compatibility fix, without schema or rule changes.

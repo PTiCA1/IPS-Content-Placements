@@ -6,7 +6,7 @@ if (!\defined('\IPS\SUITE_UNIQUE_KEY')) { exit; }
 
 class Application extends \IPS\Application
 {
-    public const RQBP_BUILD = 1000016;
+    public const RQBP_BUILD = 1000017;
 
     public static function asset(string $name): string
     {
@@ -14,14 +14,14 @@ class Application extends \IPS\Application
         return \IPS\Http\Url::baseUrl() . 'applications/rqblockplacements/resources/' . $name . '?v=' . self::RQBP_BUILD;
     }
 
-    public function installLanguages(int $offset = null, int $limit = null): int
+    public function installLanguages(?int $offset = null, ?int $limit = null): int
     {
         $count = parent::installLanguages($offset, $limit);
         Translation::installBundled($this->getApplicationPath() . '/resources');
         return $count;
     }
 
-    public function installCustomTemplates(int $offset = null, int $limit = null): int
+    public function installCustomTemplates(?int $offset = null, ?int $limit = null): int
     {
         $count = parent::installCustomTemplates($offset, $limit);
         HookRegistry::reconcile();

@@ -71,13 +71,16 @@ def validate_translation(english: dict[str, str], translated: dict[str, str], la
 def signature(source: str, name: str) -> tuple[str, str, str]:
     match = re.search(r"public\s+(static\s+)?function\s+" + re.escape(name) + r"\s*\(([^)]*)\)\s*(?::\s*([\\\w?|]+))?", source)
     require(match is not None, f"Public method not found: {name}")
-    return tuple(re.sub(r"\s+", "", item or "") for item in match.groups())
+    modifier, params, result = (re.sub(r"\s+", "", item or "") for item in match.groups())
+    # IPS 5.0 declared nullable batch offsets and limits implicitly.
+    params = re.sub(r"(^|,)int(\$(?:offset|limit)=null)(?=,|$)", r"\1?int\2", params)
+    return modifier, params, result
 
 
 def validate(ips_source: Path | None = None, archive: Path | None = None) -> None:
     for path in APP.rglob("*"):
         require(not path.is_symlink(), f"Symlink not allowed: {path}")
-        require(not any(part in {"ips-source", "ips_v5.0.20", ".git", "node_modules"} for part in path.relative_to(APP).parts), f"Unexpected bundled directory: {path}")
+        require(not any(part.startswith("ips_") or part in {"ips-source", ".git", "node_modules"} for part in path.relative_to(APP).parts), f"Unexpected bundled directory: {path}")
         require(path.name not in {"conf_global.php", "constants.php", ".env"}, f"Private configuration in application: {path}")
     data = {}
     for path in sorted((APP / "data").glob("*.json")):
@@ -98,6 +101,14 @@ def validate(ips_source: Path | None = None, archive: Path | None = None) -> Non
     for name in data["customtemplates"]:
         require(not re.search(r"(?:rule|placement)[_-]?\d+", name, re.I), "Runtime rule markers must not enter the release")
     version = data["versions"][str(ids[-1])]
+    for filename in ("package.json", "package-lock.json"):
+        package = json.loads((ROOT / filename).read_text(encoding="utf-8"))
+        require(package["version"] == version, f"{filename} version differs from versions.json")
+        if filename == "package-lock.json":
+            require(package["packages"][""]["version"] == version, "Lockfile root package version mismatch")
+    child = (APP / "Application.php").read_text(encoding="utf-8")
+    require(re.search(rf"\bconst\s+RQBP_BUILD\s*=\s*{ids[-1]}\s*;", child) is not None, "Runtime build mismatch")
+    require(all(t["version"] == str(ids[-1]) for t in data["customtemplates"].values()), "Custom template build mismatch")
     english = validate_language(ET.parse(APP / "data/lang.xml").getroot(), ids[-1], version)
     validate_acp_menu(data["acpmenu"], english)
     require(english.get(f"menutab__{KEY}_icon") == "table-cells-large", "Unexpected native ACP icon token")
@@ -127,7 +138,6 @@ def validate(ips_source: Path | None = None, archive: Path | None = None) -> Non
         for name, pattern in contracts.items():
             require(re.search(pattern, (ips_source / name).read_text(encoding="utf-8")) is not None, f"IPS contract changed: {name}")
         parent = (ips_source / "system/Application/Application.php").read_text(encoding="utf-8")
-        child = (APP / "Application.php").read_text(encoding="utf-8")
         for method in ("installCustomTemplates", "buildCustomTemplates", "installLanguages"):
             require(signature(parent, method) == signature(child, method), f"App override signature differs from native IPS: {method}")
         parent_loader = (ips_source / "system/Extensions/LoaderAbstract.php").read_text(encoding="utf-8")
@@ -144,7 +154,7 @@ def validate(ips_source: Path | None = None, archive: Path | None = None) -> Non
             for member in bundle.getmembers():
                 path = Path(member.name)
                 require(member.isfile() and not path.is_absolute() and ".." not in path.parts, f"Unsafe archive entry: {member.name}")
-                require(not set(path.parts) & {"dev", ".git", "node_modules", "ips-source", "ips_v5.0.20"}, f"Forbidden archive entry: {member.name}")
+                require(not any(part.startswith("ips_") or part in {"dev", ".git", "node_modules", "ips-source"} for part in path.parts), f"Forbidden archive entry: {member.name}")
                 require(member.uid == 0 and member.gid == 0, "Archive owner metadata must be normalized")
                 require(bundle.extractfile(member).read() == expected[member.name], f"Archive is stale or differs from source: {member.name}")
     print(f"Validated {len(data)} metadata files, languages and {len(php_files)} PHP files.")

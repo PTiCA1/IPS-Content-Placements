@@ -7,7 +7,7 @@ namespace IPS {
         public static array $nativeCalls = [];
         public static int $nativeCount = 23;
         public function getApplicationPath(): string { return dirname(__DIR__) . '/application'; }
-        public function installLanguages(int $offset = null, int $limit = null): int {
+        public function installLanguages(?int $offset = null, ?int $limit = null): int {
             self::$nativeCalls[] = [$offset, $limit];
             return self::$nativeCount;
         }
